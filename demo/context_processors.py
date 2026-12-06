@@ -20,5 +20,6 @@ def demo(request):
             "loginUrl": reverse("demo:login"),
             "logoutUrl": reverse("accounts:logout"),
             "guideUrl": reverse("demo:guide"),
+            "resetUrl": reverse("demo:reset"),
         },
     }

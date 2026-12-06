@@ -1,6 +1,7 @@
 """デモプレイ（demo アプリ）のテスト。"""
 
 import json
+import re
 import tempfile
 from pathlib import Path
 from unittest import mock
@@ -10,6 +11,7 @@ from django.core.management import call_command
 from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.test_html_accessibility import accessibility_problems
 from attendance.models import MonthlyClosing, WorkSession
@@ -18,8 +20,8 @@ from management.models import Department, EmployeeNumberHistory
 from notifications.models import Notification
 
 from .accounts import DEMO_PASSWORD, PEOPLE, ROLES_BY_KEY
-from .scenarios import autoplay_scripts, build_categories
-from .seed import DemoSeedError, build_demo_data, ensure_demo_environment
+from .scenarios import PLAYLIST, autoplay_playlist, autoplay_scripts, build_categories
+from .seed import DemoSeedError, build_demo_data, ensure_demo_environment, proxy_day, recent_weekdays
 
 _STATE_DIR = tempfile.TemporaryDirectory(prefix="attendance-demo-test-")
 
@@ -100,20 +102,60 @@ class DemoSeedTests(TestCase):
         ).exists())
         self.assertTrue(Notification.objects.exists())
 
-    def test_every_scenario_has_autoplay_or_manual_steps(self):
+    def test_days_used_by_scenarios(self):
+        """自動デモが前提にする勤務日の状態（demo/scenarios.py と demo/seed.py で同じ日を使う）。"""
+        today = timezone.localdate()
+        d1 = recent_weekdays(today)[0]
+        # 修正申請のシナリオ：一般社員の d1 は、退勤まで記録された日
+        self.assertTrue(WorkSession.objects.filter(
+            employee__employee_number="10001", work_date=d1, status=WorkSession.Status.COMPLETED,
+        ).exists())
+        # 代理申請のシナリオ：利用停止中の社員の打刻漏れの日
+        self.assertFalse(WorkSession.objects.filter(
+            employee__employee_number="20003", work_date=proxy_day(today),
+        ).exists())
+
+    def test_every_scenario_has_autoplay(self):
         categories = build_categories()
         self.assertEqual([category["key"] for category in categories], ["employee", "admin", "rules"])
         scripts = autoplay_scripts(categories)
-        self.assertIn("employee-login", scripts)
+        actions = {"login", "logout", "go", "say", "type", "fill", "check", "click", "waitFor", "remember"}
         for category in categories:
             for scenario in category["scenarios"]:
                 with self.subTest(scenario=scenario["id"]):
                     self.assertTrue(scenario["steps"])
                     self.assertTrue(scenario["check"])
-                    for step in scenario.get("autoplay") or []:
-                        self.assertIn(step["do"], {"login", "logout", "go", "say", "type", "check", "click", "waitFor"})
+                    # 初期状態のデモデータでは、すべてのシナリオを自動で再生できる
+                    self.assertIsNone(scenario.get("missing"))
+                    self.assertIn(scenario["id"], scripts)
+                    remembered = set()
+                    for step in scenario["autoplay"]:
+                        self.assertIn(step["do"], actions)
                         if step["do"] in {"login", "go"}:
                             self.assertTrue(step.get("next") or step.get("url"))
+                        if step["do"] == "remember":
+                            remembered.add(step["as"])
+                        # 「{{名前}}」は、先に remember で覚えた値だけを使う
+                        for name in re.findall(r"\{\{(\w+)\}\}", str(step.get("value", ""))):
+                            self.assertIn(name, remembered)
+
+    def test_scenario_without_its_data_is_played_after_reset(self):
+        """前提の申請を処理済みでも、自動デモは消えずに「初期化して自動で動かす」になる。"""
+        CorrectionRequest.objects.filter(employee__employee_number="10002").update(
+            status=CorrectionRequest.Status.APPROVED,
+        )
+        response = self.client.get(reverse("demo:guide"))
+        script = response.context["autoplay_scripts"]["admin-approve"]
+        self.assertTrue(script["needsReset"])
+        self.assertContains(response, "初期化して自動で動かす")
+        self.assertFalse(response.context["autoplay_scripts"]["admin-reject"]["needsReset"])
+
+    def test_playlist_covers_every_scenario_once(self):
+        scripts = autoplay_scripts(build_categories())
+        playlist = autoplay_playlist(scripts)
+        self.assertEqual(sorted(playlist), sorted(scripts))
+        self.assertEqual(len(playlist), len(set(playlist)))
+        self.assertEqual(playlist, PLAYLIST)
 
     # -- 画面 ------------------------------------------------------------
 
@@ -128,6 +170,8 @@ class DemoSeedTests(TestCase):
         start = html.index('id="demo-autoplay-scripts"')
         payload = html[html.index(">", start) + 1:html.index("</script>", start)]
         self.assertIn("employee-clock", json.loads(payload))
+        self.assertIn('id="demo-autoplay-playlist"', html)
+        self.assertIn("data-demo-autoplay-all", html)
         self.assertEqual(accessibility_problems(html), [])
 
     def test_login_page_lists_roles(self):

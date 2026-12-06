@@ -10,9 +10,11 @@
         <h2 class="card-title" id="demo-intro-title"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>このデモについて</h2>
         <p>勤怠管理システムの主な機能を、架空の会社のデータで試せます。シナリオは区分（一般社員・業務管理者・業務ルール）ごとに分けています。</p>
         <ol class="demo-intro__how">
-            <li><strong>「自動で動かす」</strong>を押すと、画面の入力やボタン操作を自動で行い、各操作の説明を画面下に表示します。途中で「停止」できます。</li>
+            <li><strong>「自動で動かす」</strong>を押すと、画面の入力やボタン操作を自動で行い、各操作の説明を画面下に表示します。途中で「停止」できます。最後まで動いたシナリオは、自動で「試した」になります。</li>
+            <li><strong>「すべて続けて再生」</strong>を押すと、データを初期化してから、全シナリオの自動デモを順番に再生します。</li>
             <li>自分で操作する場合は、手順に沿って試し、終わったら<strong>「試した」</strong>にチェックを入れてください（このブラウザーに記録します）。</li>
-            <li>承認や月次確定などを試すとデータが変わります。<strong>「デモデータを初期化」</strong>で、いつでも最初の状態に戻せます。</li>
+            <li>承認や月次確定などを試すとデータが変わります。<strong>「デモデータを初期化」</strong>で、いつでも最初の状態に戻せます。
+                同じシナリオをもう一度再生して止まったときは、画面下の<strong>「初期化してもう一度再生」</strong>を押してください。</li>
         </ol>
 
         <div class="demo-intro__controls">
@@ -24,6 +26,7 @@
                     <option value="fast">はやい</option>
                 </select>
             </div>
+            <button type="button" class="btn btn-primary btn-md demo-intro__all" data-demo-autoplay-all{% if not autoplay_playlist %} disabled{% endif %}><i class="fa-solid fa-forward" aria-hidden="true"></i> すべて続けて再生（{{ autoplay_playlist|length }}件）</button>
             <p class="demo-intro__progress" data-demo-progress data-total="{{ scenario_count }}" role="status">試したシナリオ：0 / {{ scenario_count }}</p>
             <form method="post" action="{% url 'demo:reset' %}" class="demo-intro__reset" data-demo-reset>{% csrf_token %}
                 <button type="submit" class="btn btn-outline-danger btn-md"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> デモデータを初期化</button>
@@ -76,10 +79,10 @@
                 </ol>
                 <h4 class="demo-scenario__label">確認ポイント</h4>
                 <p class="demo-scenario__check"><i class="fa-regular fa-circle-check" aria-hidden="true"></i> {{ scenario.check }}</p>
-                {% if scenario.missing %}<p class="demo-scenario__missing">{{ scenario.missing }}「デモデータを初期化」で元に戻すと自動デモを使えます。</p>{% endif %}
+                {% if scenario.missing %}<p class="demo-scenario__missing">{{ scenario.missing }}「初期化して自動で動かす」を押すと、デモデータを最初の状態に戻してから再生します。</p>{% endif %}
                 <div class="demo-scenario__actions">
                     {% if scenario.autoplay %}
-                    <button type="button" class="btn btn-primary btn-md" data-demo-autoplay="{{ scenario.id }}"><i class="fa-solid fa-play" aria-hidden="true"></i> 自動で動かす<span class="visually-hidden">：{{ scenario.title }}</span></button>
+                    <button type="button" class="btn btn-primary btn-md" data-demo-autoplay="{{ scenario.id }}"><i class="fa-solid {% if scenario.needs_reset %}fa-rotate-left{% else %}fa-play{% endif %}" aria-hidden="true"></i> {% if scenario.needs_reset %}初期化して自動で動かす{% else %}自動で動かす{% endif %}<span class="visually-hidden">：{{ scenario.title }}</span></button>
                     {% endif %}
                     <label class="demo-scenario__done" for="demo-done-{{ scenario.id }}"><input class="form-check-input" type="checkbox" id="demo-done-{{ scenario.id }}" data-demo-done="{{ scenario.id }}"> 試した</label>
                 </div>
@@ -90,4 +93,5 @@
     {% endfor %}
 </div>
 {{ autoplay_scripts|json_script:"demo-autoplay-scripts" }}
+{{ autoplay_playlist|json_script:"demo-autoplay-playlist" }}
 {% endblock %}

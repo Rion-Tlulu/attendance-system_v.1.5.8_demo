@@ -35,7 +35,8 @@ NUMBERING_LEDGER_PATH = DEMO_STATE_DIR / "numbering-ledger.json"
 DEMO_DAILY_RESET = os.getenv("DJANGO_DEMO_DAILY_RESET", "True").lower() == "true"
 
 # 画面の「デモデータを初期化」ボタンを、連続して押せない間隔（秒）。
-DEMO_RESET_INTERVAL_SECONDS = 30
+# 自動デモの「初期化してもう一度再生」で続けて使えるよう、短めにしている。
+DEMO_RESET_INTERVAL_SECONDS = 10
 
 # デモでは試行回数の制限で締め出されると試せなくなるため、ロックまでの回数を緩める。
 AXES_FAILURE_LIMIT = 20

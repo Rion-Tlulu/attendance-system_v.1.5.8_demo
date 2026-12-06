@@ -7182,6 +7182,7 @@ h1, h2, h3, summary {
 
 .demo-player__actions {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
   gap: 16px;
@@ -7201,6 +7202,11 @@ h1, h2, h3, summary {
   color: var(--tw-color-white);
   font-weight: var(--tw-font-weight-bold);
   cursor: pointer;
+}
+
+.demo-player__button--secondary {
+  background: var(--tw-color-white);
+  color: var(--tw-color-green-900);
 }
 
 .demo-player--finished {

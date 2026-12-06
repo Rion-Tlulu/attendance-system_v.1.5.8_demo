@@ -104,6 +104,10 @@ class ReleaseAcceptanceTests(TestCase):
             create["Cache-Control"],
         )
 
+        # 外部サイトへは参照元を送らず、この画面からのログアウトなどの POST は
+        # CSRF の確認（Origin）を通る（no-referrer だと Origin が null になり拒否される）。
+        self.assertEqual(create["Referrer-Policy"], "same-origin")
+
         created = get_user_model().objects.get(employee_number="10001")
 
         # 所属部署の保存確認。
@@ -155,6 +159,7 @@ class ReleaseAcceptanceTests(TestCase):
             "no-store",
             reset["Cache-Control"],
         )
+        self.assertEqual(reset["Referrer-Policy"], "same-origin")
 
         # 同一チケットの再利用を禁止する。
         replay = self.client.post(

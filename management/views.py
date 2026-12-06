@@ -666,7 +666,10 @@ def employee_create(request):
                         ),
                     },
                 )
-                response["Referrer-Policy"] = "no-referrer"
+                # 初期パスワードを表示する画面。外部サイトへは参照元を送らない。
+                # no-referrer にすると、この画面からの POST（ログアウトなど）で Origin が null になり、
+                # CSRF の確認で拒否される（「画面が古くなっています」）ため same-origin にする。
+                response["Referrer-Policy"] = "same-origin"
                 response["X-Robots-Tag"] = "noindex, nofollow"
                 return response
     else:
@@ -997,7 +1000,8 @@ def employee_reset_password(request, employee_id):
             "operation_label": "初期パスワード再発行",
         },
     )
-    response["Referrer-Policy"] = "no-referrer"
+    # 外部サイトへは参照元を送らない（no-referrer ではこの画面からの POST が CSRF で拒否されるため same-origin）。
+    response["Referrer-Policy"] = "same-origin"
     response["X-Robots-Tag"] = "noindex, nofollow"
     return response
 

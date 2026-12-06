@@ -7,7 +7,10 @@
  *    入力欄へ1文字ずつ入力し、ボタンを押し、操作の説明を画面下の帯に表示する。
  *    画面の移動（文書の読み直し・navigate.js の本文の差し替え）をまたいで続けるため、
  *    進み具合は sessionStorage に保存し、読み直した画面で続きから再開する。
+ *    続けて再生（playlist）では、データを初期化してから全シナリオを順に実行する。
+ *    途中で失敗したときは「初期化してもう一度再生」で、データを戻して同じシナリオを最初からやり直せる。
  * 2. テストシナリオ画面：「試した」のチェック・自動デモの速さの記録（localStorage）、初期化の確認。
+ *    自動デモが最後まで動いたシナリオは、自動で「試した」にする。
  */
 (() => {
   const STATE_KEY = "demo-autoplay";
@@ -15,6 +18,7 @@
   const DONE_KEY = "demo-done";
   const SPEEDS = { slow: 1.7, normal: 1, fast: 0.45 };
   const WAIT_LIMIT_MS = 15000;
+  const OPTIONAL_WAIT_MS = 2500;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const readJson = (id) => {
@@ -45,6 +49,7 @@
   let panel = null;
   let stopped = false;
   let highlighted = null;
+  let failedState = null;
 
   function buildPanel() {
     if (panel) return panel;
@@ -59,10 +64,12 @@
       <p class="demo-player__caption" data-player-caption role="status" aria-live="polite"></p>
       <div class="demo-player__actions">
         <a class="demo-player__link" data-player-guide hidden>シナリオ一覧へ戻る</a>
+        <button type="button" class="demo-player__button demo-player__button--secondary" data-player-retry hidden>初期化してもう一度再生</button>
         <button type="button" class="demo-player__button" data-player-stop>停止</button>
       </div>`;
     document.body.appendChild(panel);
     panel.querySelector("[data-player-stop]").addEventListener("click", () => stop());
+    panel.querySelector("[data-player-retry]").addEventListener("click", () => retry());
     const guide = panel.querySelector("[data-player-guide]");
     guide.href = config.guideUrl || "/demo/";
     return panel;
@@ -75,13 +82,15 @@
     if (caption !== undefined) element.querySelector("[data-player-caption]").textContent = caption;
   }
 
-  function finish(caption) {
+  function finish(caption, { failed = false } = {}) {
+    failedState = failed ? storage.get(STATE_KEY) : null;
     storage.remove(STATE_KEY);
     unhighlight();
     show({ caption });
     if (!panel) return;
     panel.classList.add("demo-player--finished");
     panel.querySelector("[data-player-guide]").hidden = false;
+    panel.querySelector("[data-player-retry]").hidden = !failedState;
     const button = panel.querySelector("[data-player-stop]");
     button.textContent = "閉じる";
     button.onclick = () => { panel.remove(); panel = null; };
@@ -90,6 +99,25 @@
   function stop() {
     stopped = true;
     finish("自動デモを停止しました。ここからはご自身で操作できます。");
+  }
+
+  /** デモデータを初期化してから、失敗したシナリオを最初から再生し直す（続けて再生の残りも引き継ぐ）。 */
+  function retry() {
+    if (!failedState) return;
+    storage.set(STATE_KEY, { ...failedState, index: 0, vars: {} });
+    resetThenRun();
+  }
+
+  /** 初期化（ログアウトしてシナリオ画面へ戻る）のあと、保存した手順を最初から実行する。 */
+  function resetThenRun() {
+    show({ caption: "デモデータを初期化しています…" });
+    post(config.resetUrl, {});
+  }
+
+  function markDone(id) {
+    const done = new Set(storage.get(DONE_KEY, window.localStorage) || []);
+    done.add(id);
+    storage.set(DONE_KEY, [...done], window.localStorage);
   }
 
   function highlight(element) {
@@ -117,10 +145,11 @@
       return null;
     }
     if (step.text) {
+      // exact のときは対象そのものの文字だけ、それ以外は対象を含む行・カードの文字も見る。
       candidates = candidates.filter((element) => {
-        const scope = element.textContent.includes(step.text)
-          ? element : element.closest("li, tr, article, section");
-        return scope?.textContent.includes(step.text);
+        if (element.textContent.includes(step.text)) return true;
+        if (step.exact) return false;
+        return element.closest("li, tr, article, section")?.textContent.includes(step.text);
       });
     }
     return candidates.find(isVisible) || null;
@@ -133,7 +162,7 @@
   }
 
   async function waitFor(step) {
-    const deadline = Date.now() + WAIT_LIMIT_MS;
+    const deadline = Date.now() + (step.optional ? OPTIONAL_WAIT_MS : WAIT_LIMIT_MS);
     while (!stopped) {
       if (onExpectedPage(step)) {
         const element = step.target ? find(step) : document.body;
@@ -172,6 +201,16 @@
     form.submit();
   }
 
+  /** 「{{名前}}」を、remember で覚えた値に置き換える。 */
+  const expand = (text, vars) => String(text ?? "").replace(/\{\{(\w+)\}\}/g, (_, name) => vars?.[name] ?? "");
+
+  function fillInto(element, value) {
+    element.focus();
+    element.value = value;
+    element.dispatchEvent(new Event("input", { bubbles: true }));
+    element.dispatchEvent(new Event("change", { bubbles: true }));
+  }
+
   async function typeInto(element, text) {
     element.focus();
     element.value = "";
@@ -188,7 +227,7 @@
   const ROLE_LABELS = { employee: "一般社員", admin: "業務管理者", admin2: "業務管理者（2人目）" };
 
   /** 1つの手順を実行する。"navigating"（画面を読み直す）・true（続ける）・false（失敗）を返す。 */
-  async function perform(step, advance) {
+  async function perform(step, advance, vars) {
     switch (step.do) {
       case "login":
         show({ caption: `「${ROLE_LABELS[step.role] || step.role}」でログインします。` });
@@ -213,9 +252,20 @@
     }
 
     const element = await waitFor(step);
-    if (!element) return false;
+    if (!element) {
+      if (step.optional && !stopped) {
+        advance();
+        return true;
+      }
+      return false;
+    }
     if (step.do === "waitFor") {
       advance();
+      return true;
+    }
+    if (step.do === "remember") {
+      const value = "value" in element ? element.value : element.textContent.trim();
+      advance({ [step.as]: value });
       return true;
     }
     highlight(element);
@@ -224,8 +274,11 @@
     if (stopped) return true;
 
     if (step.do === "type") {
-      await typeInto(element, step.value || "");
+      await typeInto(element, expand(step.value, vars));
       await sleep(500);
+    } else if (step.do === "fill") {
+      fillInto(element, expand(step.value, vars));
+      await sleep(800);
     } else if (step.do === "check") {
       element.checked = true;
       element.dispatchEvent(new Event("input", { bubbles: true }));
@@ -245,37 +298,95 @@
 
   async function run() {
     stopped = false;
+    const saved = storage.get(STATE_KEY);
+    if (saved?.scenario) refreshScripts(saved);
     while (!stopped) {
       const state = storage.get(STATE_KEY);
       if (!state || !state.scenario) return;
       const steps = state.scenario.steps || [];
       const step = steps[state.index];
       if (!step) {
-        finish("自動デモが終わりました。続きはご自身で操作してみてください。");
+        markDone(state.scenario.id);
+        const [next, ...rest] = state.queue || [];
+        if (next) {
+          show({ caption: `「${state.scenario.title}」が終わりました。次は「${next.title}」です。` });
+          await sleep(2600);
+          if (stopped) return;
+          storage.set(STATE_KEY, { scenario: next, index: 0, vars: {}, queue: rest });
+          continue;
+        }
+        finish(state.queue
+          ? "すべての自動デモが終わりました。続きはご自身で操作してみてください。"
+          : "自動デモが終わりました。続きはご自身で操作してみてください。");
         return;
       }
-      show({ title: state.scenario.title, count: `${state.index + 1} / ${steps.length}` });
-      const advance = () => {
-        if (!stopped) storage.set(STATE_KEY, { ...state, index: state.index + 1 });
+      const remaining = state.queue ? `（残り ${state.queue.length} 件）` : "";
+      show({ title: state.scenario.title, count: `${state.index + 1} / ${steps.length}${remaining}` });
+      const advance = (remembered) => {
+        if (!stopped) {
+          storage.set(STATE_KEY, {
+            ...state, index: state.index + 1, vars: { ...state.vars, ...remembered },
+          });
+        }
       };
-      const result = await perform(step, advance);
+      const result = await perform(step, advance, state.vars || {});
       if (result === "navigating") return;
       if (!result && !stopped) {
-        finish("画面の内容が想定と違うため、自動デモを止めました。"
-          + "すでに試した操作がある場合は、シナリオ一覧の「デモデータを初期化」で元に戻してからお試しください。");
+        finish("画面の内容が想定と違うため、自動デモを止めました。すでに試した操作でデータが変わっている可能性があります。"
+          + "「初期化してもう一度再生」で、データを元に戻して最初から再生できます。", { failed: true });
         return;
       }
     }
   }
 
+  const scriptFor = (scripts, id) => (scripts[id] ? { id, ...scripts[id] } : null);
+
   function start(id) {
-    const scripts = readJson("demo-autoplay-scripts") || {};
-    const scenario = scripts[id];
+    const scenario = scriptFor(readJson("demo-autoplay-scripts") || {}, id);
     if (!scenario) return;
-    storage.set(STATE_KEY, { scenario, index: 0 });
+    if (scenario.needsReset && !window.confirm(
+      "このシナリオで使うデータは、すでに操作済みです。デモデータを最初の状態に戻してから再生します。よろしいですか？",
+    )) return;
+    storage.set(STATE_KEY, { scenario, index: 0, vars: {} });
     panel?.remove();
     panel = null;
+    if (scenario.needsReset) {
+      buildPanel();
+      show({ title: scenario.title, count: "" });
+      resetThenRun();
+      return;
+    }
     run();
+  }
+
+  /**
+   * シナリオ画面では、手順を画面の最新の JSON で読み直す。
+   * 初期化したあとは、審査中の申請の番号などが変わっていることがあるため。
+   */
+  function refreshScripts(state) {
+    const scripts = readJson("demo-autoplay-scripts");
+    if (!scripts || state.index !== 0) return state;
+    const fresh = (scenario) => scriptFor(scripts, scenario.id) || scenario;
+    const refreshed = { ...state, scenario: fresh(state.scenario), queue: state.queue?.map(fresh) };
+    storage.set(STATE_KEY, refreshed);
+    return refreshed;
+  }
+
+  /** すべての自動デモを続けて再生する（最初にデータを初期化する）。 */
+  function startAll() {
+    const scripts = readJson("demo-autoplay-scripts") || {};
+    const order = readJson("demo-autoplay-playlist") || Object.keys(scripts);
+    const [first, ...rest] = order.map((id) => scriptFor(scripts, id)).filter(Boolean);
+    if (!first) return;
+    const message = `デモデータを初期化してから、${rest.length + 1}件の自動デモを順番に再生します。`
+      + "途中の「停止」でいつでも止められます。よろしいですか？";
+    if (!window.confirm(message)) return;
+    storage.set(STATE_KEY, { scenario: first, index: 0, vars: {}, queue: rest });
+    panel?.remove();
+    panel = null;
+    buildPanel();
+    show({ title: "すべての自動デモ", count: "" });
+    resetThenRun();
   }
 
   /* ------------------------------------------------------------------
@@ -285,6 +396,7 @@
     document.querySelectorAll("[data-demo-autoplay]").forEach((button) => {
       button.addEventListener("click", () => start(button.dataset.demoAutoplay));
     });
+    document.querySelector("[data-demo-autoplay-all]")?.addEventListener("click", startAll);
 
     const speed = document.querySelector("[data-demo-speed]");
     if (speed) {

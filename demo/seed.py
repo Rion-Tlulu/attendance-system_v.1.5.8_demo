@@ -155,6 +155,22 @@ def _previous_month(month_start):
     return (month_start - timedelta(days=1)).replace(day=1)
 
 
+def recent_weekdays(today):
+    """昨日以前の平日（新しい順）。シナリオで使う勤務日（d1, d2, …）を決める（demo/scenarios.py でも使う）。"""
+    return [
+        day for day in (today - timedelta(days=offset) for offset in range(1, 30))
+        if day.weekday() < 5
+    ]
+
+
+def proxy_day(today):
+    """利用停止中の社員（20003）の打刻漏れの日：前月の10日（土日なら次の平日）。"""
+    day = _previous_month(today.replace(day=1)) + timedelta(days=9)
+    while day.weekday() >= 5:
+        day += timedelta(days=1)
+    return day
+
+
 def _last_day(month_start):
     return month_start.replace(day=calendar.monthrange(month_start.year, month_start.month)[1])
 
@@ -190,11 +206,7 @@ class _Builder:
         self.two_months_ago = _previous_month(self.last_month)
         self.hire_date = date(self.today.year - 2, 4, 1)
         self.retire_date = _last_day(self.last_month)
-        # 昨日以前の平日（新しい順）。シナリオで使う勤務日を決める。
-        self.recent = [
-            day for day in (self.today - timedelta(days=offset) for offset in range(1, 30))
-            if day.weekday() < 5
-        ]
+        self.recent = recent_weekdays(self.today)
         self.employees = {}
         self.departments = {}
         self.summary = SeedSummary(today=self.today)
@@ -329,8 +341,10 @@ class _Builder:
         d1, d2, d3, d4, d5, d6 = self.recent[:6]
         lunch = lambda day: [(_at(day, 12), _at(day, 13))]  # noqa: E731
         return {
-            # 一般社員（デモの区分）：休憩の打刻忘れ（承認済みの申請で修正）、打刻なし（差戻し済みの申請）
+            # 一般社員（デモの区分）：いつもどおりの日（修正申請のシナリオで使う）、
+            # 休憩の打刻忘れ（承認済みの申請で修正）、打刻なし（差戻し済みの申請）
             "10001": {
+                d1: lambda e, day: self.add_session(e, day, _at(day, 9), _at(day, 18), lunch(day)),
                 d5: lambda e, day: self.add_session(e, day, _at(day, 9, 2), _at(day, 18, 10)),
                 d3: None,
             },
@@ -354,10 +368,7 @@ class _Builder:
 
     @property
     def proxy_day(self):
-        day = self.last_month + timedelta(days=9)
-        while day.weekday() >= 5:
-            day += timedelta(days=1)
-        return day
+        return proxy_day(self.today)
 
     def create_attendance(self):
         special = self.special_days()

@@ -16,7 +16,7 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
 from .accounts import DEMO_PASSWORD, ROLES, ROLES_BY_KEY
-from .scenarios import autoplay_scripts, build_categories
+from .scenarios import autoplay_playlist, autoplay_scripts, build_categories
 from .seed import DemoSeedError, reset_demo_data, seconds_since_last_reset, seeded_on
 
 
@@ -35,9 +35,11 @@ def demo_only(view):
 def guide(request):
     """デモの使い方と、区分ごとのテストシナリオ（自動再生つき）。"""
     categories = build_categories()
+    scripts = autoplay_scripts(categories)
     return render(request, "demo/guide.html", {
         "categories": categories,
-        "autoplay_scripts": autoplay_scripts(categories),
+        "autoplay_scripts": scripts,
+        "autoplay_playlist": autoplay_playlist(scripts),
         "roles": ROLES,
         "password": DEMO_PASSWORD,
         "seeded_on": seeded_on(),
@@ -78,7 +80,7 @@ def role_login(request):
 def reset(request):
     """デモデータを初期状態に戻す（全員のログインも解除される）。"""
     elapsed = seconds_since_last_reset()
-    interval = getattr(settings, "DEMO_RESET_INTERVAL_SECONDS", 30)
+    interval = getattr(settings, "DEMO_RESET_INTERVAL_SECONDS", 10)
     if elapsed is not None and elapsed < interval:
         messages.warning(request, f"少し前に初期化したばかりです。{interval}秒ほど待ってからお試しください。")
         return redirect("demo:guide")
