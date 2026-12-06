@@ -262,3 +262,7 @@ class SavedLogin(models.Model):
     class Meta:
         verbose_name = "保存したログイン情報"
         verbose_name_plural = "保存したログイン情報"
+
+    def __str__(self):
+        # ログや管理画面に出ても困らないよう、社員番号と期限だけを表示する（パスワードは含めない）。
+        return f"{self.employee_number}（期限 {self.expires_at:%Y-%m-%d}）"

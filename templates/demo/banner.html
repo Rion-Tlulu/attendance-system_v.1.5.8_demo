@@ -1,0 +1,19 @@
+{# デモ環境の案内（全画面の最上部）。区分（役割）をワンクリックで切り替えられる。 #}
+<section class="demo-banner" aria-labelledby="demo-banner-title">
+    <p class="demo-banner__title" id="demo-banner-title"><i class="fa-solid fa-flask" aria-hidden="true"></i> デモ環境</p>
+    <p class="demo-banner__note">架空のデータです。日付が変わると初期状態に戻ります。</p>
+    <a class="demo-banner__link" href="{% url 'demo:guide' %}"><i class="fa-solid fa-list-check" aria-hidden="true"></i> テストシナリオ・自動デモ</a>
+    <div class="demo-banner__switch" role="group" aria-labelledby="demo-switch-label">
+        <span id="demo-switch-label" class="demo-banner__switch-label">区分を切り替え：</span>
+        {% for role in demo_roles %}
+        {% if demo_current_role and demo_current_role.key == role.key %}
+        <span class="demo-banner__current"><i class="{{ role.icon }}" aria-hidden="true"></i> {{ role.label }}<span class="visually-hidden">（ログイン中）</span></span>
+        {% else %}
+        <form method="post" action="{% url 'demo:login' %}" class="demo-banner__form">{% csrf_token %}
+            <input type="hidden" name="role" value="{{ role.key }}">
+            <button type="submit" class="demo-banner__button"><i class="{{ role.icon }}" aria-hidden="true"></i> {{ role.label }}</button>
+        </form>
+        {% endif %}
+        {% endfor %}
+    </div>
+</section>

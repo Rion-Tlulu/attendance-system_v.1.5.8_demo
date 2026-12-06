@@ -67,9 +67,13 @@ INSTALLED_APPS = [
     "auditlog",
     # 通知関連
     "notifications.apps.NotificationsConfig",
+    # デモプレイ（DEMO_MODE=True の環境だけで動く。config/settings_demo.py）
+    "demo",
 ]
 
 MIDDLEWARE = [
+    # デモ環境で日付が変わったら、セッションを読む前にデモデータを作り直す（DEMO_MODE=False では何もしない）
+    "demo.middleware.DemoDailyResetMiddleware",
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
@@ -97,6 +101,7 @@ TEMPLATES = [
                 "django.contrib.auth.context_processors.auth",
                 "django.contrib.messages.context_processors.messages",
                 "notifications.context_processors.notification_counts",
+                "demo.context_processors.demo",
             ],
         },
     },
@@ -140,6 +145,10 @@ DATABASES = {
         },
     }
 }
+
+# デモプレイ環境か（config/settings_demo.py だけが True にする）。
+# True のときだけ、デモ用アカウントへのワンクリックログイン・テストシナリオ画面・データ初期化を有効にする。
+DEMO_MODE = False
 
 NUMBERING_LEDGER_PATH = Path(
     os.getenv("NUMBERING_LEDGER_PATH", str(BASE_DIR / ".local" / "numbering-ledger.json"))

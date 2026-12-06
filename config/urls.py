@@ -35,4 +35,9 @@ urlpatterns = [
         "notifications/",
         include("notifications.urls"),
     ),
+    # デモプレイ（DEMO_MODE=True の環境だけで使える。それ以外は 404）
+    path(
+        "demo/",
+        include("demo.urls"),
+    ),
 ]

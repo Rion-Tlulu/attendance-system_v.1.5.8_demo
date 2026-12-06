@@ -4,6 +4,7 @@
 {% block title %}ログイン | 勤怠管理{% endblock %}
 
 {% block content %}
+{% if demo_mode %}{% include "demo/login_panel.html" %}{% endif %}
 <section class="auth-card" aria-labelledby="login-title">
   <div class="auth-card__grid">
   <div class="auth-card__main">

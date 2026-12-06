@@ -34,6 +34,7 @@
 
 <body{% if request.user.is_authenticated %} data-authenticated-page{% endif %}>
 <a class="skip-link" href="#main-content">本文へ移動</a>
+{% if demo_mode %}{% include "demo/banner.html" %}{% endif %}
 
 {% if request.user.is_authenticated and not request.user.must_change_password %}
 <header class="app-topbar">
@@ -154,6 +155,11 @@
 <script src="{% static_v 'js/app.js' %}" defer></script>
 <script src="{% static_v 'js/notifications.js' %}" defer></script>
 <script src="{% static_v 'js/navigate.js' %}" defer></script>
+{% if demo_mode %}
+{# デモの自動再生（static/js/demo.js）。画面をまたいで手順を続けるため、全画面で読み込む。 #}
+{{ demo_js_config|json_script:"demo-config" }}
+<script src="{% static_v 'js/demo.js' %}" defer></script>
+{% endif %}
 {% block extra_js %}{% endblock %}
 </body>
 </html>

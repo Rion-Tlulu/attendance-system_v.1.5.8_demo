@@ -6837,6 +6837,417 @@ h1, h2, h3, summary {
 }
 
 /* ==========================================================================
+   デモプレイ（デモ環境だけで表示する。templates/demo/・static/js/demo.js）
+   ========================================================================== */
+
+/* 全画面の最上部の案内と、区分の切り替え */
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 8px 20px;
+  background: var(--tw-color-yellow-soft);
+  color: var(--tw-color-yellow-ink);
+  border-bottom: 1px solid var(--tw-color-line-strong);
+  font-size: var(--tw-text-14);
+}
+
+.demo-banner p {
+  margin: 0;
+}
+
+.demo-banner__title {
+  font-weight: var(--tw-font-weight-bold);
+}
+
+.demo-banner__link {
+  color: var(--tw-color-link);
+  font-weight: var(--tw-font-weight-bold);
+}
+
+.demo-banner__switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.demo-banner__form {
+  margin: 0;
+}
+
+.demo-banner__button,
+.demo-banner__current {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 32px;
+  padding: 2px 10px;
+  border-radius: var(--tw-radius-sm);
+  font-size: var(--tw-text-14);
+}
+
+.demo-banner__button {
+  border: 1px solid var(--tw-color-green-800);
+  background: var(--tw-color-white);
+  color: var(--tw-color-green-900);
+  cursor: pointer;
+}
+
+.demo-banner__button:hover {
+  background: var(--tw-color-green-50);
+}
+
+.demo-banner__current {
+  border: 1px solid var(--tw-color-green-900);
+  background: var(--tw-color-green-900);
+  color: var(--tw-color-white);
+  font-weight: var(--tw-font-weight-bold);
+}
+
+.demo-code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  letter-spacing: 0.02em;
+}
+
+/* ログイン画面のデモ用アカウント */
+.demo-login {
+  margin: 0 0 20px;
+  padding: 18px 20px;
+  border: 2px solid var(--tw-color-badge);
+  border-radius: var(--tw-radius-lg);
+  background: var(--tw-color-surface);
+  box-shadow: var(--tw-shadow-card);
+}
+
+.demo-login__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 6px;
+  font-size: var(--tw-text-20);
+  font-weight: var(--tw-font-weight-bold);
+}
+
+.demo-login__lead {
+  margin: 0 0 12px;
+}
+
+.demo-login__roles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.demo-login__role {
+  padding: 12px;
+  border: 1px solid var(--tw-color-line);
+  border-radius: var(--tw-radius-md);
+  background: var(--tw-color-cream);
+}
+
+.demo-login__role form {
+  margin: 0 0 8px;
+}
+
+.demo-login__who,
+.demo-login__desc {
+  margin: 0 0 4px;
+  font-size: var(--tw-text-14);
+}
+
+.demo-login__desc {
+  color: var(--tw-color-muted);
+}
+
+.demo-login__guide {
+  margin: 12px 0 0;
+}
+
+/* テストシナリオ画面 */
+.demo-guide {
+  display: grid;
+  gap: 20px;
+}
+
+.demo-guide .card {
+  padding: 20px;
+}
+
+.demo-intro__how {
+  margin: 0 0 12px;
+  padding-left: 1.4em;
+}
+
+.demo-intro__how li {
+  margin-bottom: 4px;
+}
+
+.demo-intro__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 24px;
+}
+
+.demo-intro__speed {
+  margin: 0;
+  min-width: 160px;
+}
+
+.demo-intro__progress {
+  margin: 0;
+  font-weight: var(--tw-font-weight-bold);
+  color: var(--tw-color-green-900);
+}
+
+.demo-intro__reset {
+  margin: 0 0 0 auto;
+}
+
+.demo-intro__meta {
+  margin: 12px 0 0;
+  font-size: var(--tw-text-14);
+  color: var(--tw-color-muted);
+}
+
+.demo-toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.demo-toc__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border: 1px solid var(--tw-color-line-strong);
+  border-radius: 999px;
+  background: var(--tw-color-surface);
+  color: var(--tw-color-green-900);
+  font-weight: var(--tw-font-weight-bold);
+  text-decoration: none;
+}
+
+.demo-toc__link:hover {
+  background: var(--tw-color-green-50);
+}
+
+.demo-category {
+  scroll-margin-top: 80px;
+}
+
+.demo-category__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0 4px;
+  font-size: var(--tw-text-22);
+  font-weight: var(--tw-font-weight-bold);
+}
+
+.demo-category__desc {
+  margin: 0 0 12px;
+  color: var(--tw-color-muted);
+}
+
+.demo-scenarios {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.demo-scenario {
+  display: flex;
+  flex-direction: column;
+}
+
+.demo-scenario--done {
+  border-color: var(--tw-color-green-700);
+  background: var(--tw-color-green-50);
+}
+
+.demo-scenario__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.demo-scenario__title {
+  margin: 0;
+  font-size: var(--tw-text-18);
+  font-weight: var(--tw-font-weight-bold);
+}
+
+.demo-scenario__label {
+  margin: 8px 0 4px;
+  font-size: var(--tw-text-15);
+  font-weight: var(--tw-font-weight-bold);
+}
+
+.demo-scenario__steps {
+  margin: 0;
+  padding-left: 1.4em;
+}
+
+.demo-scenario__check {
+  margin: 0;
+  color: var(--tw-color-success-ink);
+}
+
+.demo-scenario__missing {
+  margin: 8px 0 0;
+  color: var(--tw-color-danger);
+  font-size: var(--tw-text-14);
+}
+
+.demo-scenario__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.demo-scenario__done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: var(--tw-font-weight-bold);
+  cursor: pointer;
+}
+
+.demo-scenario__done .form-check-input {
+  margin: 0;
+}
+
+/* 自動デモ：操作する対象の強調と、画面下の説明の帯 */
+.demo-target {
+  outline: 4px solid var(--tw-color-focus);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 8px rgb(217 119 6 / 22%);
+  border-radius: var(--tw-radius-sm);
+}
+
+.demo-player {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 2000;
+  width: min(460px, calc(100% - 40px));
+  padding: 14px 16px;
+  border: 2px solid var(--tw-color-green-900);
+  border-radius: var(--tw-radius-lg);
+  background: var(--tw-color-surface);
+  color: var(--tw-color-ink);
+  box-shadow: 0 8px 28px rgb(20 30 20 / 25%);
+}
+
+.demo-player__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.demo-player__title,
+.demo-player__count {
+  margin: 0;
+  font-size: var(--tw-text-14);
+  font-weight: var(--tw-font-weight-bold);
+  color: var(--tw-color-green-900);
+}
+
+.demo-player__count {
+  flex: none;
+  color: var(--tw-color-muted);
+}
+
+.demo-player__caption {
+  min-height: 3em;
+  margin: 8px 0 10px;
+  font-size: var(--tw-text-17);
+  line-height: 1.6;
+}
+
+.demo-player__actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 16px;
+}
+
+.demo-player__link {
+  color: var(--tw-color-link);
+  font-weight: var(--tw-font-weight-bold);
+}
+
+.demo-player__button {
+  min-height: 36px;
+  padding: 4px 18px;
+  border: 1px solid var(--tw-color-green-900);
+  border-radius: var(--tw-radius-sm);
+  background: var(--tw-color-green-900);
+  color: var(--tw-color-white);
+  font-weight: var(--tw-font-weight-bold);
+  cursor: pointer;
+}
+
+.demo-player--finished {
+  border-color: var(--tw-color-line-strong);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .demo-target {
+    transition: outline-offset 0.2s ease, box-shadow 0.2s ease;
+  }
+}
+
+@media (max-width: 860px) {
+  .demo-login__roles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-scenarios {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .demo-banner__switch {
+    margin-left: 0;
+  }
+}
+
+@media (max-width: 600px) {
+  .demo-banner {
+    padding: 8px 12px;
+  }
+
+  .demo-banner__note {
+    display: none;
+  }
+
+  .demo-player {
+    right: 10px;
+    bottom: 10px;
+    width: calc(100% - 20px);
+  }
+
+  .demo-intro__reset {
+    margin-left: 0;
+  }
+}
+
+/* ==========================================================================
    第4部：Tailwind CSS のユーティリティ（python scripts/build_css.py で自動生成。直接編集しない）
    ========================================================================== */
 /* @generated-start */

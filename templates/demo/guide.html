@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}デモプレイ（テストシナリオ） | 勤怠管理{% endblock %}
+
+{% block content %}
+<div class="demo-guide">
+    <header class="page-head"><h1><i class="fa-solid fa-flask" aria-hidden="true"></i>デモプレイ（テストシナリオ）</h1></header>
+
+    <section class="card demo-intro" aria-labelledby="demo-intro-title">
+        <h2 class="card-title" id="demo-intro-title"><i class="fa-solid fa-circle-info" aria-hidden="true"></i>このデモについて</h2>
+        <p>勤怠管理システムの主な機能を、架空の会社のデータで試せます。シナリオは区分（一般社員・業務管理者・業務ルール）ごとに分けています。</p>
+        <ol class="demo-intro__how">
+            <li><strong>「自動で動かす」</strong>を押すと、画面の入力やボタン操作を自動で行い、各操作の説明を画面下に表示します。途中で「停止」できます。</li>
+            <li>自分で操作する場合は、手順に沿って試し、終わったら<strong>「試した」</strong>にチェックを入れてください（このブラウザーに記録します）。</li>
+            <li>承認や月次確定などを試すとデータが変わります。<strong>「デモデータを初期化」</strong>で、いつでも最初の状態に戻せます。</li>
+        </ol>
+
+        <div class="demo-intro__controls">
+            <div class="field demo-intro__speed">
+                <label for="demo-speed">自動デモの速さ</label>
+                <select class="form-select" id="demo-speed" data-demo-speed>
+                    <option value="slow">ゆっくり</option>
+                    <option value="normal" selected>ふつう</option>
+                    <option value="fast">はやい</option>
+                </select>
+            </div>
+            <p class="demo-intro__progress" data-demo-progress data-total="{{ scenario_count }}" role="status">試したシナリオ：0 / {{ scenario_count }}</p>
+            <form method="post" action="{% url 'demo:reset' %}" class="demo-intro__reset" data-demo-reset>{% csrf_token %}
+                <button type="submit" class="btn btn-outline-danger btn-md"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> デモデータを初期化</button>
+            </form>
+        </div>
+        <p class="demo-intro__meta">データの作成日：{% if seeded_on %}{{ seeded_on|date:"Y年n月j日" }}{% else %}未作成{% endif %}（今日を基準に、前々月から昨日までの勤怠を作成しています）</p>
+    </section>
+
+    <section class="card" aria-labelledby="demo-accounts-title">
+        <h2 class="card-title" id="demo-accounts-title"><i class="fa-solid fa-users" aria-hidden="true"></i>ログインできる区分</h2>
+        <p>画面上部の「区分を切り替え」から、いつでもワンクリックで切り替えられます。パスワードはすべて <strong class="demo-code">{{ password }}</strong> です。</p>
+        <div class="table-wrap" tabindex="0" role="region" aria-labelledby="demo-accounts-title">
+            <table class="table demo-accounts">
+                <thead><tr><th scope="col">区分</th><th scope="col">社員番号</th><th scope="col">氏名・部署</th><th scope="col">試せること</th></tr></thead>
+                <tbody>
+                    {% for role in roles %}
+                    <tr>
+                        <th scope="row"><i class="{{ role.icon }}" aria-hidden="true"></i> {{ role.label }}</th>
+                        <td class="demo-code">{{ role.number }}</td>
+                        <td>{{ role.person.last_name }} {{ role.person.first_name }}（{{ role.person.department }}）</td>
+                        <td>{{ role.description }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <nav class="demo-toc" aria-label="シナリオの区分">
+        {% for category in categories %}
+        <a class="demo-toc__link" href="#demo-category-{{ category.key }}"><i class="{{ category.icon }}" aria-hidden="true"></i> {{ category.label }}（{{ category.scenarios|length }}）</a>
+        {% endfor %}
+    </nav>
+
+    {% for category in categories %}
+    <section class="demo-category" id="demo-category-{{ category.key }}" aria-labelledby="demo-category-{{ category.key }}-title">
+        <h2 class="demo-category__title" id="demo-category-{{ category.key }}-title"><i class="{{ category.icon }}" aria-hidden="true"></i>{{ category.label }}</h2>
+        <p class="demo-category__desc">{{ category.description }}</p>
+        <div class="demo-scenarios">
+            {% for scenario in category.scenarios %}
+            <article class="card demo-scenario" aria-labelledby="demo-{{ scenario.id }}-title" data-demo-scenario="{{ scenario.id }}">
+                <header class="demo-scenario__head">
+                    <h3 class="demo-scenario__title" id="demo-{{ scenario.id }}-title">{{ scenario.title }}</h3>
+                    {% if scenario.autoplay %}<span class="badge bg-success-subtle text-success-emphasis">自動デモあり</span>{% endif %}
+                </header>
+                <p>{{ scenario.summary }}</p>
+                <h4 class="demo-scenario__label">手順</h4>
+                <ol class="demo-scenario__steps">
+                    {% for step in scenario.steps %}<li>{{ step }}</li>{% endfor %}
+                </ol>
+                <h4 class="demo-scenario__label">確認ポイント</h4>
+                <p class="demo-scenario__check"><i class="fa-regular fa-circle-check" aria-hidden="true"></i> {{ scenario.check }}</p>
+                {% if scenario.missing %}<p class="demo-scenario__missing">{{ scenario.missing }}「デモデータを初期化」で元に戻すと自動デモを使えます。</p>{% endif %}
+                <div class="demo-scenario__actions">
+                    {% if scenario.autoplay %}
+                    <button type="button" class="btn btn-primary btn-md" data-demo-autoplay="{{ scenario.id }}"><i class="fa-solid fa-play" aria-hidden="true"></i> 自動で動かす<span class="visually-hidden">：{{ scenario.title }}</span></button>
+                    {% endif %}
+                    <label class="demo-scenario__done" for="demo-done-{{ scenario.id }}"><input class="form-check-input" type="checkbox" id="demo-done-{{ scenario.id }}" data-demo-done="{{ scenario.id }}"> 試した</label>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </section>
+    {% endfor %}
+</div>
+{{ autoplay_scripts|json_script:"demo-autoplay-scripts" }}
+{% endblock %}

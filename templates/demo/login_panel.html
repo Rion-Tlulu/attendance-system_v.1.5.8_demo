@@ -1,0 +1,18 @@
+{# ログイン画面のデモ用アカウント。区分（役割）を選ぶだけでログインできる。 #}
+<section class="demo-login" aria-labelledby="demo-login-title">
+    <h2 id="demo-login-title" class="demo-login__title"><i class="fa-solid fa-flask" aria-hidden="true"></i>デモ用アカウントでログイン</h2>
+    <p class="demo-login__lead">区分を選ぶだけでログインできます。入力して試す場合は、表の社員番号とパスワード <strong class="demo-code">{{ demo_password }}</strong> を使ってください。</p>
+    <ul class="demo-login__roles">
+        {% for role in demo_roles %}
+        <li class="demo-login__role">
+            <form method="post" action="{% url 'demo:login' %}">{% csrf_token %}
+                <input type="hidden" name="role" value="{{ role.key }}">
+                <button type="submit" class="btn btn-primary w-100"><i class="{{ role.icon }}" aria-hidden="true"></i> {{ role.label }}でログイン</button>
+            </form>
+            <p class="demo-login__who">社員番号 <strong class="demo-code">{{ role.number }}</strong>（{{ role.person.last_name }} {{ role.person.first_name }}・{{ role.person.department }}）</p>
+            <p class="demo-login__desc">{{ role.description }}</p>
+        </li>
+        {% endfor %}
+    </ul>
+    <p class="demo-login__guide"><a class="text-link" href="{% url 'demo:guide' %}"><i class="fa-solid fa-list-check" aria-hidden="true"></i> テストシナリオと自動デモの一覧を見る</a></p>
+</section>
