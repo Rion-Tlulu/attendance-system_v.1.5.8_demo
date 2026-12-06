@@ -7,7 +7,7 @@
 ![SQLite](https://img.shields.io/badge/SQLite-003B57?logo=sqlite&logoColor=white)
 ![Bootstrap](https://img.shields.io/badge/Bootstrap-5.3-7952B3?logo=bootstrap&logoColor=white)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4.3-06B6D4?logo=tailwindcss&logoColor=white)
-![自動テスト](https://img.shields.io/badge/自動テスト-527件合格-success)
+![自動テスト](https://img.shields.io/badge/自動テスト-554件合格-success)
 
 <p align="center">
   <img src="docs/screenshot/main_visual.png" alt="勤怠管理システムのメインビジュアル" width="100%">
@@ -186,11 +186,11 @@ PC・タブレット・スマートフォンなど、異なる画面サイズで
 
 ## 08. テスト・品質管理
 
-2026年12月3日時点の開発時の検証報告に基づく結果です。
+自動テストは2026年12月6日、それ以外の項目は2026年12月3日時点の開発時の検証報告に基づく結果です。
 
 | 検証項目 | 結果 |
 | --- | --- |
-| 自動テスト（SQLite） | 527件すべて合格 |
+| 自動テスト（SQLite） | 554件すべて合格（デモプレイの27件を含む） |
 | ブラウザー検証 | Chrome / Edge / Firefox / WebKit |
 | レスポンシブ検証 | 320・375・768・1280px |
 | スマートフォン画面再現 | iPhone 13 / Pixel 7 |
@@ -217,8 +217,8 @@ PC・タブレット・スマートフォンなど、異なる画面サイズで
 ### インストール
 
 ```bash
-git clone https://github.com/Rion-Tlulu/attendance-system.git
-cd attendance-system
+git clone https://github.com/Rion-Tlulu/attendance-system_v.1.5.8_demo.git
+cd attendance-system_v.1.5.8_demo
 
 python -m venv .venv
 source .venv/Scripts/activate
