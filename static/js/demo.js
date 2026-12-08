@@ -303,8 +303,18 @@
     return true;
   }
 
+  /**
+   * 左メニューを閉じていると、手順の対象（メニューの項目など）が見えず自動デモが止まるため、開いておく。
+   * app.js の「開く」ボタンを押して、表示と Cookie の両方を開いた状態にする。
+   */
+  function openSideMenu() {
+    if (!document.querySelector(".app-frame--side-collapsed")) return;
+    document.querySelector(".app-side__collapse")?.click();
+  }
+
   async function run() {
     stopped = false;
+    openSideMenu();
     const saved = storage.get(STATE_KEY);
     if (saved?.scenario) refreshScripts(saved);
     while (!stopped) {
