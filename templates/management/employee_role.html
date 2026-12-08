@@ -5,7 +5,9 @@
 <div class="page">
     <header class="page-head">
         <div>
-            <a class="back-link" href="{% url 'management:role_list' %}{% if request.session.a06_return_query %}?{{ request.session.a06_return_query }}{% endif %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 権限一覧へ</a>
+            <div class="btn-row">
+                <a class="btn btn-primary btn-md" href="{% url 'management:role_list' %}{% if request.session.a06_return_query %}?{{ request.session.a06_return_query }}{% endif %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 権限一覧へ</a>
+            </div>
             <h1 id="role-title">業務管理者の権限管理</h1>
         </div>
     </header>

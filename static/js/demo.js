@@ -16,6 +16,7 @@
   const STATE_KEY = "demo-autoplay";
   const SPEED_KEY = "demo-autoplay-speed";
   const DONE_KEY = "demo-done";
+  const VIEW_KEY = "demo-autoplay-view";
   const SPEEDS = { slow: 1.7, normal: 1, fast: 0.45 };
   const WAIT_LIMIT_MS = 15000;
   const OPTIONAL_WAIT_MS = 2500;
@@ -80,6 +81,12 @@
     if (title !== undefined) element.querySelector("[data-player-title]").textContent = title;
     if (count !== undefined) element.querySelector("[data-player-count]").textContent = count;
     if (caption !== undefined) element.querySelector("[data-player-caption]").textContent = caption;
+    // 画面を読み直した直後も同じ表示を出せるように覚えておく。
+    storage.set(VIEW_KEY, {
+      title: element.querySelector("[data-player-title]").textContent,
+      count: element.querySelector("[data-player-count]").textContent,
+      caption: element.querySelector("[data-player-caption]").textContent,
+    });
   }
 
   function finish(caption, { failed = false } = {}) {
@@ -424,12 +431,23 @@
     document.querySelector("[data-demo-reset]")?.addEventListener("submit", (event) => {
       if (!window.confirm("デモデータを初期状態に戻します。試した操作の結果は消え、ログインも解除されます。よろしいですか？")) {
         event.preventDefault();
+        return;
       }
+      storage.remove(DONE_KEY, window.localStorage);
     });
   }
 
   document.addEventListener("DOMContentLoaded", () => {
     setUpGuide();
-    if (storage.get(STATE_KEY)) window.setTimeout(run, 500);
+    const state = storage.get(STATE_KEY);
+    if (!state) return;
+    // 次の手順の対象を待つ間も、タイトルと説明が空欄にならないようにする。
+    const view = storage.get(VIEW_KEY);
+    show({
+      title: view?.title || state.scenario?.title || "",
+      count: view?.count || "",
+      caption: view?.caption || "次の操作を準備しています…",
+    });
+    window.setTimeout(run, 500);
   });
 })();

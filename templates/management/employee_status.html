@@ -5,7 +5,9 @@
 <div class="page">
     <header class="page-head">
         <div>
-            <a class="back-link" href="{% url 'management:employee_edit' employee.pk %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 社員詳細へ</a>
+            <div class="btn-row">
+                <a class="btn btn-primary btn-md" href="{% url 'management:employee_edit' employee.pk %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 社員詳細へ</a>
+            </div>
             <h1>{% if employee.is_active %}利用を停止{% else %}利用を再開{% endif %}</h1>
         </div>
     </header>
@@ -20,7 +22,6 @@
 
         {% if is_self %}
         <div class="alert alert-warning" role="status"><i class="fa-solid fa-circle-info" aria-hidden="true"></i><p>自分自身を利用停止にはできません。</p></div>
-        <a class="btn btn-md btn-outline-secondary w-100" href="{% url 'management:employee_edit' employee.pk %}">社員詳細へ戻る</a>
         {% else %}
         <div class="alert alert-warning" role="note"><i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
             <div>
@@ -47,8 +48,7 @@
                 <label for="status-reason">{% if employee.is_active %}停止{% else %}再開{% endif %}の理由 <span class="required">（必須）</span></label>
                 <textarea class="form-control" id="status-reason" name="change_reason" maxlength="500" rows="3" required></textarea>
             </div>
-            <div class="btn-row btn-row--split">
-                <a class="btn btn-md btn-outline-secondary" href="{% url 'management:employee_edit' employee.pk %}">戻る</a>
+            <div class="btn-row btn-row--center">
                 {% if employee.is_active %}
                 <button type="submit" class="btn btn-md btn-outline-danger"><i class="fa-solid fa-ban" aria-hidden="true"></i> 利用を停止する</button>
                 {% else %}

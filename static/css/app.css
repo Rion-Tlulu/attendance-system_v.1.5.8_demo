@@ -8015,3 +8015,28 @@ h1, h2, h3, summary {
   inherits: false
 }
 /* @generated-end */
+
+/* ラジオボタンが入力欄向けの min-height で縦長にならないようにする */
+input.form-check-input[type="radio"] {
+  min-height: 0;
+  aspect-ratio: 1;
+}
+
+/* 中央寄せで、同じ幅のボタンを横に並べる（狭い画面では折り返す） */
+.btn-row--center {
+  justify-content: center;
+}
+
+.btn-row--center>* {
+  flex: 0 1 240px;
+}
+
+/* 共通の a:hover（濃い緑）が緑のヘッダーで読めなくならないよう、白のままにする */
+.app-topbar .topbar-link:hover {
+  color: var(--tw-color-white);
+}
+
+/* 左上のボタンとタイトルの間隔 */
+.page-head .btn-row {
+  margin-bottom: 20px;
+}

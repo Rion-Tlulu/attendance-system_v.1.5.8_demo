@@ -7,7 +7,9 @@
 <div class="page">
     <header class="page-head">
         <div>
-            <a class="back-link" href="{% url 'management:attendance_list' %}{% if back_query %}?{{ back_query }}{% endif %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 勤怠一覧へ</a>
+            <div class="btn-row">
+                <a class="btn btn-primary btn-md" href="{% url 'management:attendance_list' %}{% if back_query %}?{{ back_query }}{% endif %}"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 勤怠一覧へ</a>
+            </div>
             <h1><i class="fa-solid fa-chart-simple" aria-hidden="true"></i>月次詳細と出力</h1>
         </div>
     </header>

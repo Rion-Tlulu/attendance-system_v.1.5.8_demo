@@ -4,7 +4,17 @@
 
 {% block content %}
 <div class="page">
-    <header class="page-head"><h1>代理申請の確認</h1></header>
+    <header class="page-head">
+        <div>
+            <div class="btn-row">
+                <form method="post">{% csrf_token %}
+                    <input type="hidden" name="return_token" value="{{ confirm_token }}">
+                    <button type="submit" class="btn btn-primary btn-md"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> 入力に戻る</button>
+                </form>
+            </div>
+            <h1>代理申請の確認</h1>
+        </div>
+    </header>
     <section class="card" aria-label="代理申請の内容">
         <div class="proxy-head">
             <span class="tw:text-22 tw:font-bold tw:tablet:text-18">{{ employee.display_name }}<span class="tw:ml-3.5 tw:text-18">{{ employee.employee_number }}</span></span>
@@ -25,11 +35,7 @@
             <dt>確認方法</dt><dd>{{ evidence_method }}</dd>
         </dl>
 
-        <div class="btn-row btn-row--split">
-            <form method="post">{% csrf_token %}
-                <input type="hidden" name="return_token" value="{{ confirm_token }}">
-                <button class="btn btn-md btn-outline-secondary w-100" type="submit">入力に戻る</button>
-            </form>
+        <div class="btn-row btn-row--center">
             <form method="post">{% csrf_token %}
                 <input type="hidden" name="confirm_token" value="{{ confirm_token }}">
                 <button class="btn btn-primary btn-md w-100" type="submit">申請する</button>
