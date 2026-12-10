@@ -76,10 +76,9 @@ PC・タブレット・スマートフォンなど、異なる画面サイズで
 ## 04. デモプレイ
 
 本システムでは、主な機能や業務ルールを実際に体験できるデモプレイを用意しています。
-<p>
-  <a href="https://youtu.be/6d0PFpUFY7w" target="_blank" rel="noopener noreferrer">デモプレイを見る</a><br>
-  <a href="https://drive.google.com/file/d/1cbtPaQM6YtxbvIJHmOfiXCCOT-WTM1dC/view?usp=sharing" target="_blank" rel="noopener noreferrer">上記のリンクが見れない方はこちら</a>
-</p>
+
+- [デモプレイを見る（YouTube）](https://youtu.be/6d0PFpUFY7w)
+- [YouTubeで視聴できない方はこちら（Google Drive）](https://drive.google.com/file/d/1cbtPaQM6YtxbvIJHmOfiXCCOT-WTM1dC/view?usp=sharing)
 
 | 機能 | 内容 |
 | --- | --- |
